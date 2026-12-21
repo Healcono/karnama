@@ -349,7 +349,7 @@ body{font-size:16px; background:radial-gradient(ellipse at 15% 0%, var(--glow-a)
 /* splash */
 #splash{position:fixed; inset:0; z-index:100; display:grid; place-items:center; text-align:center;
   background:radial-gradient(ellipse at 20% 20%, var(--glow-a), transparent 50%), radial-gradient(ellipse at 80% 75%, var(--glow-b), transparent 45%), var(--bg);
-  animation:spOut .7s ease 3.4s forwards; cursor:pointer}
+  animation:spOut .7s ease 3s forwards; cursor:pointer}
 #splash.out{animation:spOut .7s ease forwards}
 @keyframes spOut{to{opacity:0; visibility:hidden; filter:blur(6px); transform:scale(1.03)}}
 .sp-inner{display:grid; justify-items:center; gap:14px; padding:24px}
@@ -357,10 +357,10 @@ body{font-size:16px; background:radial-gradient(ellipse at 15% 0%, var(--glow-a)
 .sp-mark .ring{stroke-dasharray:380; stroke-dashoffset:380; animation:draw 1.1s cubic-bezier(.6,.1,.2,1) .1s forwards}
 .sp-mark .post{stroke-dasharray:80; stroke-dashoffset:80; animation:draw .7s ease .35s forwards}
 .sp-mark .beam{transform-origin:60px 40px; transform-box:view-box; opacity:0; animation:beamIn .3s ease .75s forwards, balance 1.9s cubic-bezier(.36,.07,.19,.97) .75s forwards}
-.sp-name{font-size:clamp(1.55rem, 6.4vw, 2.4rem); max-width:16em; text-wrap:balance; font-weight:800; color:var(--accent); line-height:1.1; opacity:0; animation:rise .9s cubic-bezier(.2,.7,.2,1) 1.15s forwards}
-.sp-line{height:2px; width:0; background:var(--gold); border-radius:2px; animation:grow .8s ease 1.5s forwards}
-.sp-sub{color:var(--muted); font-size:1rem; opacity:0; animation:rise .8s ease 1.65s forwards}
-.sp-org{color:var(--gold-ink); font-size:.82rem; opacity:0; animation:rise .8s ease 1.9s forwards}
+.sp-name{font-size:clamp(1.55rem, 6.4vw, 2.4rem); max-width:16em; text-wrap:balance; font-weight:800; color:var(--accent); line-height:1.1; opacity:0; animation:rise .9s cubic-bezier(.2,.7,.2,1) .35s forwards}
+.sp-line{height:2px; width:0; background:var(--gold); border-radius:2px; animation:grow .9s ease .8s forwards}
+.sp-sub{color:var(--muted); font-size:1rem; opacity:0; animation:rise .8s ease 1.05s forwards}
+.sp-org{color:var(--gold-ink); font-size:.82rem; opacity:0; animation:rise .8s ease 1.3s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes beamIn{to{opacity:1}}
 @keyframes balance{0%{transform:rotate(-12deg)} 35%{transform:rotate(7deg)} 60%{transform:rotate(-3deg)} 80%{transform:rotate(1deg)} 100%{transform:rotate(0)}}
@@ -402,13 +402,6 @@ body{font-size:16px; background:radial-gradient(ellipse at 15% 0%, var(--glow-a)
 <body>
 <div id="splash" role="presentation">
   <div class="sp-inner">
-    <div class="sp-mark"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <circle class="ring" cx="60" cy="60" r="56" stroke-width="2"/>
-  <path class="post" d="M60 40 V92 M44 94 H76"/>
-  <g class="beam"><path d="M26 40 H94"/><circle cx="60" cy="40" r="3.5" fill="currentColor" stroke="none"/>
-    <path d="M26 40 L16 66 M26 40 L36 66 M14 66 Q26 78 38 66 Z"/>
-    <path d="M94 40 L84 66 M94 40 L104 66 M82 66 Q94 78 106 66 Z"/></g>
-</svg></div>
     <div class="sp-name">گزارش عملکرد اعضای هیئت علمی</div>
     <div class="sp-line"></div>
     <div class="sp-sub">برنامه فعالیت ماهانه و گزارش PDF</div>
@@ -423,7 +416,7 @@ body{font-size:16px; background:radial-gradient(ellipse at 15% 0%, var(--glow-a)
   try{ sessionStorage.setItem('taraz-splash','1'); }catch(e){}
   var reduce=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function done(){ if(!sp.isConnected) return; sp.classList.add('out'); setTimeout(function(){ sp.remove(); }, 750); }
-  var t=setTimeout(done, reduce?1000:2900);
+  var t=setTimeout(done, reduce?1000:2500);
   sp.addEventListener('click', function(){ clearTimeout(t); done(); });
 })();
 </script>
@@ -436,7 +429,6 @@ body{font-size:16px; background:radial-gradient(ellipse at 15% 0%, var(--glow-a)
       <button type="button" data-theme-set="auto" id="th-auto">خودکار</button>
     </div>
     <div class="brand">
-      <span class="mark"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 34 V96 M40 98 H80 M22 34 H98 M22 34 L10 66 M22 34 L34 66 M8 66 Q22 82 36 66 Z M98 34 L86 66 M98 34 L110 66 M84 66 Q98 82 112 66 Z"/></svg></span>
       <div><h1>گزارش عملکرد اعضای هیئت علمی</h1>
       <p>برنامه فعالیت ماهانه و گزارش PDF</p></div>
     </div>
