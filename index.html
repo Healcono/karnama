@@ -329,11 +329,11 @@ body{font-size:16px; background:radial-gradient(ellipse at 15% 0%, var(--glow-a)
 /* bottom navigation (phones) */
 .bnav{display:none}
 @media (max-width:700px){
-  body{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))}
+  body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
   .tabs{display:none}
   .top-inner{padding-block:12px}
   .brand h1{font-size:1.08rem; line-height:1.5}
-  .bnav{display:grid; grid-template-columns:repeat(3,1fr); position:fixed; z-index:19; inset:auto 0 0 0;
+  .bnav{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; position:fixed; z-index:19; inset:auto 0 0 0;
     background:var(--surface); border-top:1px solid var(--line);
     padding:6px max(8px, env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px, env(safe-area-inset-left,0px));
     box-shadow:0 -6px 18px -12px rgba(0,0,0,.25)}
@@ -341,8 +341,10 @@ body{font-size:16px; background:radial-gradient(ellipse at 15% 0%, var(--glow-a)
   .bnav svg{width:26px; height:26px}
   .bnav button[aria-selected="true"]{color:var(--accent); background:var(--accent-soft)}
   .bnav button[aria-selected="true"] svg{color:var(--gold)}
-  .pdf-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%); height:56px}
-  .pdf-fab:active{transform:translateX(-50%) translateY(1px)}
+  .pdf-fab{display:none}
+  .bnav .bnav-pdf{background:var(--pdf); color:var(--pdf-ink); font-weight:800; box-shadow:0 4px 12px -6px var(--pdf)}
+  .bnav .bnav-pdf svg{color:var(--pdf-ink)}
+  .bnav .bnav-pdf:active{background:var(--pdf-hi)}
   .theme-sw button{padding:4px 10px}
 }
 
@@ -692,6 +694,7 @@ body{font-size:16px; background:radial-gradient(ellipse at 15% 0%, var(--glow-a)
   <button type="button" data-tab="basic" id="b-basic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>اطلاعات من</span></button>
   <button type="button" data-tab="sched" id="b-sched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/></svg><span>برنامه ماهانه</span></button>
   <button type="button" data-tab="report" id="b-report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>پیش‌نمایش گزارش</span></button>
+  <button type="button" class="bnav-pdf" id="pdfNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg><span>دریافت PDF</span></button>
 </nav>
 <button type="button" class="pdf-fab" id="pdfFab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg><span>دریافت PDF</span></button>
 <div hidden>
@@ -1211,11 +1214,11 @@ function showTab(t){
   try{ localStorage.setItem(STORE+'-tab', t); }catch(e){}
 }
 document.querySelectorAll('.tab, .bnav button').forEach(b=>b.addEventListener('click', ()=>{ showTab(b.dataset.tab); window.scrollTo({top:0, behavior:'smooth'}); }));
-document.getElementById('pdfFab').addEventListener('click', ()=>{
+['pdfFab','pdfNav'].forEach(id=>document.getElementById(id).addEventListener('click', ()=>{
   update();
   if(framed){ showTab('report'); window.scrollTo({top:0}); return; }
   window.print();
-});
+}));
 
 /* theme */
 function applyTheme(t){
