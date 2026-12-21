@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تراز</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#f5f2eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1b21" media="(prefers-color-scheme: dark)">
+<meta name="description" content="تراز — برنامه و گزارش ماهانه اعضای هیئت علمی، دانشکده علوم پزشکی">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Vazirmatn';src:url('fonts/Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('fonts/Vazirmatn-Medium.woff2') format('woff2');font-weight:500 600;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('fonts/Vazirmatn-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('fonts/Vazirmatn-ExtraBold.woff2') format('woff2');font-weight:800;font-display:swap}
+</style>
+<style>
+[hidden]{display:none!important}
+img{max-width:100%}
+/* Layout: mobile-first shell — splash, slim header, cards, bottom navigation on phones, one fixed teal "PDF" button. Palette from CREMA: paper, navy, gold; teal is reserved for the PDF action. */
+:root{
+  --bg:#f5f2eb; --surface:#fffdf8; --sunk:#ebe6da; --ink:#202b30; --muted:#62655f; --line:#ddd5c5;
+  --accent:#183541; --accent-soft:#e7e9e4; --gold:#a98955; --gold-ink:#7d6438;
+  --in-bg:#e9f1e3; --in-line:#8fb487; --in-ink:#1f4a24; --in-focus:#3d7d44;
+  --warn:#8a4b0c; --warn-bg:#f8ecd8; --bad:#a3261d; --bad-bg:#f8e4e0; --good:#2a7631;
+  --pdf:#0e7377; --pdf-hi:#0b5e61; --pdf-ink:#ffffff;
+  --c-teach:#183541; --c-res:#6a4c9c; --c-exec:#a8661f;
+  --glow-a:rgba(169,137,85,.16); --glow-b:rgba(22,140,145,.09);
+  --font:'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1b21; --surface:#14252c; --sunk:#112027; --ink:#efe9dd; --muted:#a8aaa2; --line:#293c44;
+  --accent:#d6bd8c; --accent-soft:#1f333b; --gold:#c9a96e; --gold-ink:#d6bd8c;
+  --in-bg:#183220; --in-line:#4d8a55; --in-ink:#d4ecd1; --in-focus:#7cc382;
+  --warn:#f0a65c; --warn-bg:#36291a; --bad:#f08a80; --bad-bg:#3a1f1c; --good:#86c98c;
+  --pdf:#38b6b9; --pdf-hi:#5fcbcd; --pdf-ink:#062a2c;
+  --c-teach:#86c4d8; --c-res:#b39ae0; --c-exec:#e0a660;
+  --glow-a:rgba(201,169,110,.13); --glow-b:rgba(56,182,185,.08);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1b21; --surface:#14252c; --sunk:#112027; --ink:#efe9dd; --muted:#a8aaa2; --line:#293c44;
+  --accent:#d6bd8c; --accent-soft:#1f333b; --gold:#c9a96e; --gold-ink:#d6bd8c;
+  --in-bg:#183220; --in-line:#4d8a55; --in-ink:#d4ecd1; --in-focus:#7cc382;
+  --warn:#f0a65c; --warn-bg:#36291a; --bad:#f08a80; --bad-bg:#3a1f1c; --good:#86c98c;
+  --pdf:#38b6b9; --pdf-hi:#5fcbcd; --pdf-ink:#062a2c;
+  --c-teach:#86c4d8; --c-res:#b39ae0; --c-exec:#e0a660;
+  --glow-a:rgba(201,169,110,.13); --glow-b:rgba(56,182,185,.08);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg); color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.7; direction:rtl;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:0 48px;}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--surface)}
+.wrap{max-width:1180px; margin:0 auto}
+h1,h2,h3{text-wrap:balance; margin:0; line-height:1.4}
+h1{font-size:1.35rem; font-weight:800}
+h2{font-size:1.15rem; font-weight:700}
+h3{font-size:.98rem; font-weight:700}
+.num, .tab-num{font-variant-numeric:tabular-nums}
+button{font:inherit; cursor:pointer}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* header */
+.top{position:sticky; top:env(safe-area-inset-top,0px); z-index:5; background:var(--surface); border-bottom:1px solid var(--line);
+  margin-inline:calc(-1 * max(16px, env(safe-area-inset-left,0px))); padding-inline:max(16px, env(safe-area-inset-left,0px))}
+.top-inner{max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; padding-block:12px 0}
+.brand{flex:1 1 260px; min-width:0}
+.brand p{margin:0; color:var(--muted); font-size:.85rem}
+.live{display:flex; gap:10px; flex-wrap:wrap}
+.chip{background:var(--sunk); border:1px solid var(--line); border-radius:10px; padding:4px 12px; min-width:130px}
+.chip small{display:block; color:var(--muted); font-size:.74rem}
+.chip b{font-size:1.05rem; font-variant-numeric:tabular-nums}
+.tabs{max-width:1180px; margin:8px auto 0; display:flex; gap:2px; overflow-x:auto; scrollbar-width:thin}
+.tab{background:none; border:0; border-bottom:3px solid transparent; padding:8px 14px 9px; color:var(--muted); font-weight:500; white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--accent); border-bottom-color:var(--accent); font-weight:700}
+.tab:hover{color:var(--ink)}
+
+/* notice */
+.notice{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:18px 0 14px; padding:10px 14px; border:1px dashed var(--line); border-radius:12px; background:var(--surface)}
+.notice .legend{display:flex; align-items:center; gap:8px; flex:1 1 320px; min-width:0}
+.swatch{width:22px; height:16px; border-radius:4px; background:var(--in-bg); border:1.5px solid var(--in-line); flex:none}
+.notice .acts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.btn{border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:8px; padding:5px 12px; font-size:.86rem}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn.primary{background:var(--accent); color:var(--surface); border-color:var(--accent)}
+.btn.danger{color:var(--bad); border-color:var(--bad)}
+.btn.small{padding:2px 8px; font-size:.76rem}
+.example-tag{font-size:.78rem; color:var(--warn); background:var(--warn-bg); border-radius:6px; padding:1px 8px}
+
+/* panels */
+.panel{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:18px; align-items:start}
+.panel.wide{grid-template-columns:minmax(0,1fr)}
+@media (max-width:860px){ .panel{grid-template-columns:minmax(0,1fr)} }
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px; min-width:0}
+.card > h2, .card > h3{margin-bottom:12px}
+.card + .card{margin-top:0}
+.stack{display:grid; gap:18px; min-width:0}
+.sub{color:var(--muted); font-size:.85rem; margin:-6px 0 12px}
+
+/* fields */
+.field{display:grid; grid-template-columns:minmax(0,1fr) 170px; gap:6px 14px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:0}
+.field label{font-weight:500}
+.field .hint{grid-column:1 / -1; color:var(--muted); font-size:.8rem; margin-top:-4px}
+@media (max-width:480px){ .field{grid-template-columns:minmax(0,1fr)} }
+.in{width:100%; background:var(--in-bg); border:1.5px solid var(--in-line); color:var(--in-ink); border-radius:8px; padding:6px 10px; font:inherit; font-weight:700; font-variant-numeric:tabular-nums; text-align:center}
+.in:focus{outline:none; border-color:var(--in-focus); box-shadow:0 0 0 3px color-mix(in srgb, var(--in-focus) 25%, transparent)}
+.in.text{text-align:right; font-weight:500}
+.in.ltr{direction:ltr; text-align:left; font-weight:500}
+.in.bad{border-color:var(--bad); background:var(--bad-bg); color:var(--bad)}
+.in:disabled{background:var(--sunk); border-color:var(--line); color:var(--muted); cursor:not-allowed}
+
+/* rank radios */
+.ranks{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+@media (max-width:520px){ .ranks{grid-template-columns:minmax(0,1fr)} }
+.rank{position:relative; display:block; border:1.5px solid var(--line); border-radius:12px; padding:12px; cursor:pointer; background:var(--surface)}
+.rank input{position:absolute; opacity:0; pointer-events:none}
+.rank b{display:block; font-size:1.02rem}
+.rank span{display:block; color:var(--muted); font-size:.78rem; line-height:1.6}
+.rank:has(input:checked){background:var(--in-bg); border-color:var(--in-focus); color:var(--in-ink)}
+.rank:has(input:checked) span{color:var(--in-ink)}
+.rank:has(input:focus-visible){outline:2px solid var(--accent); outline-offset:2px}
+
+/* calc list */
+.calc{display:grid; gap:0}
+.row{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); align-items:baseline}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--muted); min-width:0}
+.row .v{font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+.row .f{display:block; font-size:.76rem; color:var(--muted); font-weight:400}
+.row.total{border-top:2px solid var(--ink); border-bottom:0; margin-top:4px; padding-top:10px}
+.row.total .k{color:var(--ink); font-weight:700}
+.row.total .v{font-size:1.25rem; color:var(--accent)}
+.pill{display:inline-block; font-size:.74rem; border-radius:999px; padding:0 9px; font-weight:700}
+.pill.ok{background:color-mix(in srgb, var(--good) 15%, transparent); color:var(--good)}
+.pill.no{background:var(--bad-bg); color:var(--bad)}
+.pill.mid{background:var(--warn-bg); color:var(--warn)}
+
+/* teaching items table */
+.items{width:100%; border-collapse:collapse}
+.items th,.items td{padding:8px 6px; border-bottom:1px solid var(--line); text-align:right; vertical-align:middle}
+.items th{font-size:.78rem; color:var(--muted); font-weight:500}
+.items td.c{text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap}
+.items td.inp{width:110px}
+.items tfoot td{border-bottom:0; font-weight:700}
+
+/* exec */
+.exec-list{display:grid; gap:0}
+.ex{display:grid; grid-template-columns:minmax(0,1fr) 110px 62px; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line)}
+.ex:last-child{border-bottom:0}
+.ex .t{font-size:.9rem; min-width:0}
+.ex .t small{display:block; color:var(--muted); font-size:.76rem}
+.ex .s{text-align:center; font-weight:700; font-variant-numeric:tabular-nums}
+.ex .s.zero{color:var(--muted); font-weight:400}
+.toggle{display:inline-flex; border:1.5px solid var(--in-line); border-radius:8px; overflow:hidden; background:var(--in-bg)}
+.toggle button{border:0; background:none; padding:4px 12px; color:var(--in-ink); font-size:.85rem}
+.toggle button[aria-pressed="true"]{background:var(--in-focus); color:var(--surface); font-weight:700}
+@media (max-width:480px){ .ex{grid-template-columns:minmax(0,1fr) 96px 48px} }
+
+/* upload */
+.upload{border:1.5px dashed var(--in-line); background:var(--in-bg); color:var(--in-ink); border-radius:12px; padding:14px; display:grid; gap:10px; justify-items:start}
+.upload img{max-width:100%; border-radius:8px; border:1px solid var(--line)}
+
+/* schedule */
+.sched-controls{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:12px}
+.sched-controls select{font:inherit; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:8px; padding:4px 8px}
+.sched-controls label{display:inline-flex; gap:6px; align-items:center}
+.scroll{overflow-x:auto; border:1px solid var(--line); border-radius:12px}
+table.sched{border-collapse:separate; border-spacing:0; min-width:1180px; width:100%; font-size:.86rem}
+.sched th,.sched td{border-bottom:1px solid var(--line); border-left:1px solid var(--line); padding:5px; vertical-align:top}
+.sched thead th{position:sticky; top:0; background:var(--sunk); font-weight:700; text-align:center; z-index:1}
+.sched thead th small{display:block; font-weight:400; color:var(--muted); font-size:.72rem}
+.sched th.day{position:sticky; right:0; background:var(--surface); z-index:1; text-align:right; min-width:128px; font-weight:500}
+.sched thead th.day{z-index:2; background:var(--sunk)}
+.sched td.slot{min-width:118px}
+.sched td.slot .in{padding:3px 6px; font-size:.82rem; border-radius:6px}
+.sched td.slot .in + .in{margin-top:4px}
+.sched td.sum{text-align:center; font-weight:700; font-variant-numeric:tabular-nums; vertical-align:middle; min-width:64px}
+.sched tr.fri th.day, .sched tr.fri td{background:color-mix(in srgb, var(--sunk) 70%, var(--surface))}
+.sched tr.today th.day{box-shadow:inset -4px 0 0 var(--in-focus)}
+.dname{display:block; font-weight:700}
+.dmeta{display:flex; gap:6px; align-items:center; flex-wrap:wrap; color:var(--muted); font-size:.76rem}
+.st{font-size:.68rem; border-radius:999px; padding:0 7px; font-weight:700}
+.st.open{background:color-mix(in srgb, var(--good) 16%, transparent); color:var(--good)}
+.st.closed{background:var(--sunk); color:var(--muted); border:1px solid var(--line)}
+.st.future{background:var(--accent-soft); color:var(--accent)}
+.sched-foot{display:flex; flex-wrap:wrap; gap:10px 28px; margin-top:12px; color:var(--muted)}
+.sched-foot b{color:var(--ink); font-variant-numeric:tabular-nums}
+
+/* summary */
+.bars{display:grid; gap:14px}
+.bar-h{display:flex; justify-content:space-between; gap:8px; font-size:.9rem}
+.bar-h b{font-variant-numeric:tabular-nums}
+.track{height:12px; background:var(--sunk); border-radius:6px; overflow:hidden; border:1px solid var(--line)}
+.fill{height:100%; border-radius:6px; transition:width .3s}
+@media (prefers-reduced-motion:reduce){ .fill{transition:none} }
+.big{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:6px}
+.big div{background:var(--sunk); border-radius:12px; padding:12px 14px; min-width:0}
+.big small{color:var(--muted); display:block; font-size:.8rem}
+.big b{font-size:1.3rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.big em{font-style:normal; color:var(--muted); font-size:.8rem; display:block}
+.warns{display:grid; gap:8px; padding:0; margin:0; list-style:none}
+.warns li{background:var(--warn-bg); color:var(--warn); border-radius:8px; padding:7px 12px; font-size:.88rem}
+.warns li.ok{background:color-mix(in srgb, var(--good) 13%, transparent); color:var(--good)}
+details.basis summary{cursor:pointer; font-weight:700}
+details.basis ul{margin:10px 0 0; padding-inline-start:20px; color:var(--muted); font-size:.86rem}
+details.basis li{margin-bottom:4px}
+textarea.copy{width:100%; min-height:150px; font:inherit; font-size:.85rem; border:1px solid var(--line); border-radius:8px; padding:8px; background:var(--sunk); color:var(--ink)}
+.confirm{display:inline-flex; gap:6px; align-items:center; font-size:.85rem; color:var(--bad)}
+.muted{color:var(--muted)}
+
+/* report (A4 sheet) */
+.report-bar{display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center}
+.report-bar label{display:inline-flex; gap:6px; align-items:center}
+.print-note{font-size:.85rem; color:var(--warn); background:var(--warn-bg); border-radius:8px; padding:6px 12px}
+.paper-wrap{overflow-x:auto}
+.paper{background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:4px; max-width:210mm; margin:0 auto; padding:14mm 12mm; font-size:13px; line-height:1.75}
+.r-head{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; border-bottom:2px solid var(--ink); padding-bottom:8px; margin-bottom:12px; flex-wrap:wrap}
+.r-head h2{font-size:1.2rem; font-weight:800}
+.r-head p{margin:0; color:var(--muted); font-size:.85rem}
+.paper h3{font-size:.98rem; margin:16px 0 6px; padding-bottom:3px; border-bottom:1px solid var(--line)}
+.rt{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+.rt th,.rt td{border:1px solid var(--line); padding:4px 8px; text-align:right; vertical-align:top}
+.rt thead th{background:var(--sunk); font-weight:700}
+.rt td.c,.rt th.c{text-align:center; white-space:nowrap}
+.rt tr.tot td{font-weight:800; background:var(--sunk)}
+.rt.kv th{width:34%; background:var(--sunk); font-weight:500}
+.r-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px}
+.r-pay{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px}
+.r-pay div{border:1.5px solid var(--ink); border-radius:6px; padding:6px 10px}
+.r-pay small{display:block; color:var(--muted)}
+.r-pay b{font-size:1.05rem}
+.r-sign{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:26px}
+.r-sign div{border-top:1px dashed var(--ink); padding-top:6px; text-align:center; min-height:70px; font-size:.85rem}
+.r-sched .rt{font-size:.74rem}
+.r-sched .rt td{padding:2px 4px}
+.r-sched .rt td small{color:var(--muted)}
+.r-img img{max-width:100%; border:1px solid var(--line)}
+.r-empty{color:var(--muted); font-size:.85rem}
+.r-link{direction:ltr; text-align:left; overflow-wrap:anywhere}
+@media (max-width:520px){ .r-grid,.r-pay{grid-template-columns:minmax(0,1fr)} .r-sign{grid-template-columns:minmax(0,1fr)} }
+
+/* theme toggle + footer */
+.top-inner{position:relative}
+.theme-sw{display:inline-flex; border:1px solid var(--line); border-radius:999px; padding:2px; background:var(--sunk); flex:none}
+.theme-sw button{border:0; background:none; color:var(--muted); border-radius:999px; padding:3px 11px; font-size:.8rem}
+.theme-sw button[aria-pressed="true"]{background:var(--surface); color:var(--ink); font-weight:700; box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.site-foot{max-width:1180px; margin:28px auto 0; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:.85rem; text-align:center}
+.site-foot b{color:var(--ink)}
+.r-credit{margin-top:18px; text-align:center; font-size:.75rem; color:var(--muted)}
+
+/* phone */
+@media (max-width:700px){
+  body{font-size:14px}
+  h1{font-size:1.15rem}
+  .brand p{font-size:.78rem}
+  .top{position:static}
+  .top-inner{padding-block:10px 0; gap:6px}
+  .theme-sw{order:-1; margin-inline-start:auto}
+  .tabs{gap:0}
+  .tab{flex:1 1 0; padding:8px 6px 9px; font-size:.86rem; text-align:center; white-space:normal; line-height:1.4}
+  .notice{padding:10px 12px; gap:10px}
+  .notice .legend{flex-wrap:wrap}
+  .notice .legend > span:nth-child(2){flex:1 1 200px; min-width:0}
+  .notice .acts{width:100%}
+  .notice .acts .btn{flex:1 1 auto}
+  .card{padding:14px; border-radius:12px}
+  .field{padding:8px 0}
+  .in{font-size:16px} /* stops iOS zoom on focus */
+  .sched-controls{gap:8px 12px}
+  /* monthly schedule becomes one card per day */
+  .scroll:has(table.sched){border:0; overflow:visible}
+  table.sched{min-width:0; border-spacing:0; display:block}
+  .sched thead{display:none}
+  .sched tbody{display:grid; gap:10px}
+  .sched tr{display:grid; grid-template-columns:minmax(0,1fr); gap:6px 8px; border:1px solid var(--line); border-radius:12px; padding:10px; background:var(--surface)}
+  .sched th, .sched td{border:0; padding:0}
+  .sched th.day{position:static; grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; min-width:0; background:none; padding-bottom:6px; border-bottom:1px solid var(--line)}
+  .sched th.day .btn{margin-top:0 !important}
+  .sched td.slot{min-width:0; display:grid; grid-template-columns:62px minmax(0,1fr) 62px; gap:6px; align-items:center}
+  .sched td.slot::before{content:attr(data-label); font-size:.74rem; color:var(--muted); line-height:1.3}
+  .sched td.slot .in + .in{margin-top:0}
+  .sched td.slot .in{font-size:15px}
+  .sched td.sum{grid-column:1 / -1; text-align:start; padding-top:6px; border-top:1px solid var(--line)}
+  .sched td.sum::before{content:"جمع روز: "; font-weight:400; color:var(--muted)}
+  .sched tr.fri th.day, .sched tr.fri td{background:none}
+  .sched tr.fri{background:color-mix(in srgb, var(--sunk) 70%, var(--surface))}
+  .sched tr.today{border-color:var(--in-focus); box-shadow:none}
+  .sched tr.today th.day{box-shadow:none}
+  .report-bar .btn.primary{width:100%}
+  .paper{padding:16px 12px; font-size:12px}
+  .r-head{flex-direction:column; align-items:flex-start}
+}
+
+
+/* ===== Taraz shell ===== */
+body{font-size:16px; background:radial-gradient(ellipse at 15% 0%, var(--glow-a), transparent 45%), radial-gradient(ellipse at 90% 30%, var(--glow-b), transparent 40%), var(--bg); background-attachment:fixed;
+  padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.top{background:color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter:saturate(1.2) blur(8px)}
+.brand{display:flex; align-items:center; gap:12px}
+.mark{width:44px; height:44px; flex:none; border:1.5px solid var(--gold); border-radius:50%; display:grid; place-items:center; color:var(--gold)}
+.mark svg{width:28px; height:28px}
+.brand h1{font-size:1.45rem; font-weight:800; letter-spacing:0; color:var(--ink)}
+.brand p{font-size:.82rem}
+.tab[aria-selected="true"]{color:var(--accent); border-bottom-color:var(--gold)}
+.notice{border-style:solid; border-color:var(--line); background:var(--surface); font-size:.95rem}
+.card{box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.card > h2{color:var(--accent)}
+.in{min-height:46px; font-size:16px}
+.btn{min-height:40px}
+.site-foot{display:grid; gap:10px; justify-items:center}
+.site-foot .acts{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center}
+.site-foot .ver{font-size:.78rem}
+
+/* the one PDF button: same colour and same place on every screen */
+.pdf-fab{position:fixed; z-index:20; left:max(18px, env(safe-area-inset-left,0px)); bottom:calc(22px + env(safe-area-inset-bottom,0px));
+  display:inline-flex; align-items:center; gap:10px; border:0; border-radius:999px; padding:0 24px 0 20px; height:58px;
+  background:var(--pdf); color:var(--pdf-ink); font:inherit; font-size:1.05rem; font-weight:800; cursor:pointer;
+  box-shadow:0 10px 24px -8px color-mix(in srgb, var(--pdf) 70%, transparent), 0 2px 6px rgba(0,0,0,.12)}
+.pdf-fab svg{width:24px; height:24px; flex:none}
+.pdf-fab:hover{background:var(--pdf-hi)}
+.pdf-fab:active{transform:translateY(1px)}
+.pdf-fab:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
+#btnPrint{background:var(--pdf); border-color:var(--pdf); color:var(--pdf-ink); font-weight:800; font-size:1rem; min-height:50px; padding-inline:22px; border-radius:12px}
+
+/* bottom navigation (phones) */
+.bnav{display:none}
+@media (max-width:700px){
+  body{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))}
+  .tabs{display:none}
+  .top-inner{padding-block:12px}
+  .brand h1{font-size:1.3rem}
+  .bnav{display:grid; grid-template-columns:repeat(3,1fr); position:fixed; z-index:19; inset:auto 0 0 0;
+    background:var(--surface); border-top:1px solid var(--line);
+    padding:6px max(8px, env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px, env(safe-area-inset-left,0px));
+    box-shadow:0 -6px 18px -12px rgba(0,0,0,.25)}
+  .bnav button{border:0; background:none; color:var(--muted); display:grid; justify-items:center; gap:2px; padding:6px 4px; min-height:62px; font:inherit; font-size:.86rem; font-weight:600; border-radius:12px}
+  .bnav svg{width:26px; height:26px}
+  .bnav button[aria-selected="true"]{color:var(--accent); background:var(--accent-soft)}
+  .bnav button[aria-selected="true"] svg{color:var(--gold)}
+  .pdf-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%); height:56px}
+  .pdf-fab:active{transform:translateX(-50%) translateY(1px)}
+  .theme-sw button{padding:4px 10px}
+}
+
+/* splash */
+#splash{position:fixed; inset:0; z-index:100; display:grid; place-items:center; text-align:center;
+  background:radial-gradient(ellipse at 20% 20%, var(--glow-a), transparent 50%), radial-gradient(ellipse at 80% 75%, var(--glow-b), transparent 45%), var(--bg);
+  animation:spOut .7s ease 3.4s forwards; cursor:pointer}
+#splash.out{animation:spOut .7s ease forwards}
+@keyframes spOut{to{opacity:0; visibility:hidden; filter:blur(6px); transform:scale(1.03)}}
+.sp-inner{display:grid; justify-items:center; gap:14px; padding:24px}
+.sp-mark{width:132px; height:132px; color:var(--gold)}
+.sp-mark .ring{stroke-dasharray:380; stroke-dashoffset:380; animation:draw 1.1s cubic-bezier(.6,.1,.2,1) .1s forwards}
+.sp-mark .post{stroke-dasharray:80; stroke-dashoffset:80; animation:draw .7s ease .35s forwards}
+.sp-mark .beam{transform-origin:60px 40px; transform-box:view-box; opacity:0; animation:beamIn .3s ease .75s forwards, balance 1.9s cubic-bezier(.36,.07,.19,.97) .75s forwards}
+.sp-name{font-size:3rem; font-weight:800; color:var(--accent); line-height:1.1; opacity:0; animation:rise .9s cubic-bezier(.2,.7,.2,1) 1.15s forwards}
+.sp-line{height:2px; width:0; background:var(--gold); border-radius:2px; animation:grow .8s ease 1.5s forwards}
+.sp-sub{color:var(--muted); font-size:1rem; opacity:0; animation:rise .8s ease 1.65s forwards}
+.sp-org{color:var(--gold-ink); font-size:.82rem; opacity:0; animation:rise .8s ease 1.9s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes beamIn{to{opacity:1}}
+@keyframes balance{0%{transform:rotate(-12deg)} 35%{transform:rotate(7deg)} 60%{transform:rotate(-3deg)} 80%{transform:rotate(1deg)} 100%{transform:rotate(0)}}
+@keyframes rise{from{opacity:0; transform:translateY(10px); filter:blur(4px)} to{opacity:1; transform:none; filter:none}}
+@keyframes grow{to{width:72px}}
+@media (prefers-reduced-motion:reduce){
+  #splash *{animation-duration:.01s !important; animation-delay:0s !important}
+  #splash{animation:spOut .4s ease 1s forwards}
+}
+@media print{ #splash, .pdf-fab, .bnav{display:none !important} }
+
+@media print{
+  .site-foot, .theme-sw{display:none !important}
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"]{
+    --bg:#fff; --surface:#fff; --sunk:#f0f0f0; --ink:#000; --muted:#444; --line:#777; color-scheme:light;
+  }
+  @page{ size:A4 portrait; margin:12mm 12mm 14mm }
+  @page wide{ size:A4 landscape; margin:9mm }
+  html, body{background:#fff; color:#000; padding:0 !important}
+  body::before, .top, .notice, .no-print{display:none !important}
+  .panel{display:none !important}
+  #p-report, #p-report[hidden]{display:block !important}
+  .paper-wrap{overflow:visible}
+  .paper{border:0; border-radius:0; padding:0; max-width:none; font-size:10.5pt}
+  .r-grid{grid-template-columns:1fr 1fr}
+  .r-pay{grid-template-columns:1fr 1fr}
+  .r-sign{grid-template-columns:repeat(3,1fr)}
+  .rt thead{display:table-header-group}
+  .rt tr, .r-sign, .r-pay{break-inside:avoid}
+  .paper h3{break-after:avoid}
+  .r-sched{page:wide; break-before:page}
+  .r-sched .rt{font-size:7.5pt}
+  .r-img{break-before:page}
+  .r-img img{max-height:250mm}
+  a{color:#000; text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div id="splash" role="presentation">
+  <div class="sp-inner">
+    <div class="sp-mark"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle class="ring" cx="60" cy="60" r="56" stroke-width="2"/>
+  <path class="post" d="M60 40 V92 M44 94 H76"/>
+  <g class="beam"><path d="M26 40 H94"/><circle cx="60" cy="40" r="3.5" fill="currentColor" stroke="none"/>
+    <path d="M26 40 L16 66 M26 40 L36 66 M14 66 Q26 78 38 66 Z"/>
+    <path d="M94 40 L84 66 M94 40 L104 66 M82 66 Q94 78 106 66 Z"/></g>
+</svg></div>
+    <div class="sp-name">تراز</div>
+    <div class="sp-line"></div>
+    <div class="sp-sub">برنامه و گزارش ماهانه هیئت علمی</div>
+    <div class="sp-org">دانشکده علوم پزشکی</div>
+  </div>
+</div>
+<script>
+(function(){
+  var sp=document.getElementById('splash'), seen=false;
+  try{ seen=sessionStorage.getItem('taraz-splash')==='1'; }catch(e){}
+  if(seen){ sp.remove(); return; }
+  try{ sessionStorage.setItem('taraz-splash','1'); }catch(e){}
+  var reduce=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function done(){ if(!sp.isConnected) return; sp.classList.add('out'); setTimeout(function(){ sp.remove(); }, 750); }
+  var t=setTimeout(done, reduce?1000:2900);
+  sp.addEventListener('click', function(){ clearTimeout(t); done(); });
+})();
+</script>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="theme-sw" role="group" aria-label="حالت نمایش">
+      <button type="button" data-theme-set="light" id="th-light">روشن</button>
+      <button type="button" data-theme-set="dark" id="th-dark">تاریک</button>
+      <button type="button" data-theme-set="auto" id="th-auto">خودکار</button>
+    </div>
+    <div class="brand">
+      <span class="mark"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 34 V96 M40 98 H80 M22 34 H98 M22 34 L10 66 M22 34 L34 66 M8 66 Q22 82 36 66 Z M98 34 L86 66 M98 34 L110 66 M84 66 Q98 82 112 66 Z"/></svg></span>
+      <div><h1>تراز</h1>
+      <p>برنامه و گزارش ماهانه هیئت علمی</p></div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="بخش‌ها">
+    <button class="tab" role="tab" data-tab="basic" id="t-basic">اطلاعات اولیه</button>
+    <button class="tab" role="tab" data-tab="sched" id="t-sched">برنامه فعالیت ماهانه</button>
+    <button class="tab" role="tab" data-tab="report" id="t-report">پیش‌نمایش گزارش</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div class="notice">
+    <div class="legend"><span class="swatch" aria-hidden="true"></span>
+      <span>کادرهای سبز را پر کنید. اطلاعات فقط روی همین دستگاه ذخیره می‌شود. هر وقت آماده بودید، دکمه «دریافت PDF» را بزنید.</span>
+      <span class="example-tag" id="exampleTag" hidden>اعداد فعلی نمونه هستند</span>
+    </div>
+  </div>
+
+  <!-- ============ اطلاعات اولیه ============ -->
+  <section class="panel" id="p-basic" role="tabpanel" aria-labelledby="t-basic">
+    <div class="stack">
+      <div class="card">
+        <h2>مشخصات</h2>
+        <p class="sub">برای سربرگ گزارش و فایل PDF</p>
+        <div class="field"><label for="fullName">نام و نام خانوادگی</label><input class="in text" id="fullName" data-k="fullName" data-text="1" autocomplete="name"></div>
+        <div class="field"><label for="college">دانشکده</label><input class="in text" id="college" data-k="college" data-text="1" autocomplete="off"></div>
+        <div class="field"><label for="dept">گروه آموزشی</label><input class="in text" id="dept" data-k="dept" data-text="1" autocomplete="off"></div>
+        <div class="field"><label for="staffId">کد پرسنلی</label><input class="in" id="staffId" data-k="staffId" data-text="1" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <div class="card">
+        <h2>مرتبه علمی</h2>
+        <p class="sub">فقط یک مرتبه قابل انتخاب است.</p>
+        <div class="ranks">
+          <label class="rank"><input type="radio" name="rank" value="assist" id="rank-assist" data-k="rank"><b>استادیار</b><span>حداقل امتیاز پژوهشی ۴<br>سقف موظف آموزشی ۸</span></label>
+          <label class="rank"><input type="radio" name="rank" value="assoc" id="rank-assoc" data-k="rank"><b>دانشیار</b><span>حداقل امتیاز پژوهشی ۵<br>سقف موظف آموزشی ۹</span></label>
+          <label class="rank"><input type="radio" name="rank" value="full" id="rank-full" data-k="rank"><b>استاد</b><span>حداقل امتیاز پژوهشی ۷<br>سقف موظف آموزشی ۱۰</span></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>سابقه و حکم کارگزینی</h2>
+        <div class="field"><label for="service">سابقه خدمت (سال)</label><input class="in" id="service" data-k="service" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="salaryA">حقوق رتبه و پایه (بند الف حکم) — ریال</label><input class="in" id="salaryA" data-k="salaryA" data-money="1" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label for="salaryB">فوق‌العاده شغل (بند ب حکم) — ریال</label><input class="in" id="salaryB" data-k="salaryB" data-money="1" inputmode="numeric" autocomplete="off"></div>
+        <div class="row total"><span class="k">جمع بند الف و ب</span><span class="v" id="o-salary">—</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>شاخص‌های ترفیع سالیانه</h2>
+      <p class="sub">بر اساس مرتبه، سابقه و سمت‌های مدیریتی (برگه سهم اجرایی)</p>
+      <div class="calc">
+        <div class="row"><span class="k">مرتبه انتخاب‌شده</span><span class="v" id="o-rank">—</span></div>
+        <div class="row"><span class="k">حداقل امتیاز پژوهشی ترفیع سالیانه</span><span class="v" id="o-resMin">—</span></div>
+        <div class="row"><span class="k">حداقل موظف آموزشی<span class="f" id="o-minTeachF"></span></span><span class="v" id="o-minTeach">—</span></div>
+        <div class="row"><span class="k">سقف موظف آموزشی پایه</span><span class="v" id="o-ceilBase">—</span></div>
+        <div class="row"><span class="k">کسر بابت سمت مدیریتی</span><span class="v" id="o-mgmt">—</span></div>
+        <div class="row total"><span class="k">سقف موظف آموزشی</span><span class="v" id="o-ceil">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ سهم آموزشی ============ -->
+  <section class="panel" id="p-teach" role="tabpanel" aria-labelledby="t-teach" hidden>
+    <div class="stack">
+      <div class="card">
+        <h2>ارزشیابی تدریس</h2>
+        <div class="field"><label for="evalScore">نمره ارزشیابی کیفیت تدریس (از ۲۰)</label><input class="in" id="evalScore" data-k="evalScore" inputmode="decimal" autocomplete="off">
+          <span class="hint">نمره کمتر از ۱۷ کل امتیاز آموزشی را صفر می‌کند.</span></div>
+      </div>
+      <div class="card">
+        <h2>واحدها و پایان‌نامه‌ها</h2>
+        <div class="scroll" style="border:0">
+        <table class="items">
+          <thead><tr><th>عنوان</th><th>تعداد</th><th style="text-align:center">ضریب</th><th style="text-align:center">واحد معادل</th></tr></thead>
+          <tbody id="teachRows"></tbody>
+          <tfoot><tr><td colspan="3">جمع واحدهای معادل آموزشی</td><td class="c" id="o-eqFoot">—</td></tr></tfoot>
+        </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>تصویر از سامانه گلستان</h2>
+        <div class="upload">
+          <span>تصویر صفحه واحدهای ارائه‌شده را بارگذاری کنید.</span>
+          <input type="file" accept="image/*" id="golestanFile">
+          <img id="golestanImg" alt="تصویر بارگذاری‌شده از سامانه گلستان" hidden>
+          <button class="btn small" type="button" id="golestanRemove" hidden>حذف تصویر</button>
+          <small id="golestanNote" class="muted"></small>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>محاسبه امتیاز آموزشی</h2>
+      <div class="calc">
+        <div class="row"><span class="k">نمره ارزشیابی</span><span class="v" id="o-eval">—</span></div>
+        <div class="row"><span class="k">حداقل موظف آموزشی</span><span class="v" id="o-minTeach2">—</span></div>
+        <div class="row"><span class="k">سقف موظف آموزشی</span><span class="v" id="o-ceil2">—</span></div>
+        <div class="row"><span class="k">واحدهای معادل آموزشی</span><span class="v" id="o-eq">—</span></div>
+        <div class="row"><span class="k">درصد مازاد آموزشی<span class="f">(واحد معادل − سقف) ÷ سقف × ۱۰۰، حداکثر ۵۰ درصد</span></span><span class="v" id="o-excess">—</span></div>
+        <div class="row"><span class="k">امتیاز پایه<span class="f" id="o-baseF"></span></span><span class="v" id="o-base">—</span></div>
+        <div class="row"><span class="k">امتیاز مازاد<span class="f" id="o-extraF"></span></span><span class="v" id="o-extra">—</span></div>
+        <div class="row total"><span class="k">امتیاز آموزشی کل (از ۳۵)</span><span class="v" id="o-teach">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ سهم پژوهشی ============ -->
+  <section class="panel" id="p-research" role="tabpanel" aria-labelledby="t-research" hidden>
+    <div class="card">
+      <h2>فعالیت پژوهشی سال گذشته</h2>
+      <div class="field"><label for="articles">تعداد مقالات علمی‌پژوهشی سال گذشته</label><input class="in" id="articles" data-k="articles" inputmode="numeric" autocomplete="off"></div>
+      <div class="field"><label for="articleLink">لینک معتبرترین مقاله</label><input class="in ltr" id="articleLink" data-k="articleLink" type="url" placeholder="https://" autocomplete="off">
+        <span class="hint" id="linkHint"></span></div>
+    </div>
+    <div class="card">
+      <h2>محاسبه امتیاز پژوهشی</h2>
+      <div class="calc">
+        <div class="row" style="align-items:center"><label class="k" for="researchScore">امتیاز پژوهشی<span class="f">تکمیل توسط کارشناس</span></label><input class="in" id="researchScore" data-k="researchScore" inputmode="decimal" autocomplete="off" style="width:120px"></div>
+        <div class="row"><span class="k">حداقل امتیاز پژوهشی ترفیع سالیانه</span><span class="v" id="o-resMin2">—</span></div>
+        <div class="row"><span class="k">امتیاز مازاد پژوهشی</span><span class="v" id="o-resEx">—</span></div>
+        <div class="row total"><span class="k">امتیاز پژوهشی کل (از ۳۵)<span class="f">مازاد × ۱۰، حداکثر ۳۵</span></span><span class="v" id="o-research">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ سهم اجرایی ============ -->
+  <section class="panel" id="p-exec" role="tabpanel" aria-labelledby="t-exec" hidden>
+    <div class="stack">
+      <div class="card">
+        <h2>سمت‌های مدیریتی</h2>
+        <p class="sub">امتیاز این سمت‌ها از سقف موظف آموزشی هم کسر می‌شود. ستون آخر امتیاز محرومیت از مطب است.</p>
+        <div class="exec-list" id="execMgmt"></div>
+      </div>
+      <div class="card">
+        <h2>سایر فعالیت‌های اجرایی</h2>
+        <div class="exec-list" id="execOther"></div>
+      </div>
+      <div class="card">
+        <h2>رضایت رئیس دانشکده</h2>
+        <div class="field"><label for="deanPct">درصد رضایت رئیس دانشکده از همکاری و مشارکت در فرآیندها و فعالیت‌های دانشکده (غیر از موارد فوق)</label><input class="in" id="deanPct" data-k="deanPct" inputmode="decimal" autocomplete="off">
+          <span class="hint">عدد بین ۰ تا ۱۰۰. امتیاز = درصد × ۱۰ ÷ ۱۰۰، حداکثر ۱۰.</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>محاسبه امتیاز اجرایی</h2>
+      <div class="calc">
+        <div class="row"><span class="k">سمت‌های مدیریتی</span><span class="v" id="o-exMgmt">—</span></div>
+        <div class="row"><span class="k">سایر فعالیت‌ها</span><span class="v" id="o-exOther">—</span></div>
+        <div class="row"><span class="k">رضایت رئیس دانشکده</span><span class="v" id="o-exDean">—</span></div>
+        <div class="row"><span class="k">جمع پیش از سقف</span><span class="v" id="o-exRaw">—</span></div>
+        <div class="row total"><span class="k">امتیاز اجرایی کل (از ۳۰)</span><span class="v" id="o-exec">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ برنامه فعالیت ماهانه ============ -->
+  <section class="panel wide" id="p-sched" role="tabpanel" aria-labelledby="t-sched" hidden>
+    <div class="card">
+      <h2>برنامه فعالیت ماهانه</h2>
+      <p class="sub">برای هر روز، شرح فعالیت و تعداد ساعت هر بازه را وارد کنید. همه روزهای ماه جاری قابل ثبت است؛ ماه‌های گذشته بسته هستند.</p>
+      <div class="sched-controls">
+        <label>ماه <select id="schedMonth"></select></label>
+        <label>سال <select id="schedYear"></select></label>
+      </div>
+      <div class="scroll"><table class="sched" id="schedTable"></table></div>
+      <div class="sched-foot">
+        <span>جمع ساعات ماه: <b id="o-monthHours">—</b></span>
+        <span>روزهای ثبت‌شده: <b id="o-daysFilled">—</b></span>
+        <span>امروز: <b id="o-today">—</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ سهم کل ============ -->
+  <section class="panel" id="p-summary" role="tabpanel" aria-labelledby="t-summary" hidden>
+    <div class="stack">
+      <div class="card">
+        <h2>سهم کل</h2>
+        <div class="bars">
+          <div><div class="bar-h"><span>امتیاز آموزشی</span><b id="b-teach">—</b></div><div class="track"><div class="fill" id="f-teach" style="background:var(--c-teach)"></div></div></div>
+          <div><div class="bar-h"><span>امتیاز پژوهشی</span><b id="b-res">—</b></div><div class="track"><div class="fill" id="f-res" style="background:var(--c-res)"></div></div></div>
+          <div><div class="bar-h"><span>امتیاز اجرایی</span><b id="b-exec">—</b></div><div class="track"><div class="fill" id="f-exec" style="background:var(--c-exec)"></div></div></div>
+        </div>
+        <div class="row total" style="margin-top:14px"><span class="k">امتیاز کل (از ۱۰۰)</span><span class="v" id="o-total">—</span></div>
+        <div class="big">
+          <div><small>میزان دریافتی ماهانه</small><b id="o-pay">—</b><em id="o-payT"></em></div>
+          <div><small>میزان دریافتی ۶ ماهه</small><b id="o-pay6">—</b><em id="o-pay6T"></em></div>
+        </div>
+        <p class="sub" style="margin:10px 0 0">دریافتی ماهانه = امتیاز کل ÷ ۱۰۰ × (بند الف + بند ب حکم)</p>
+      </div>
+      <div class="card">
+        <h2>متن خلاصه</h2>
+        <p class="sub">برای ارسال یا بایگانی کپی کنید.</p>
+        <textarea class="copy" id="summaryText" readonly></textarea>
+        <div style="margin-top:8px; display:flex; gap:10px; align-items:center"><button class="btn primary" type="button" id="btnCopy">کپی متن</button><span class="muted" id="copyMsg"></span></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h2>بررسی اطلاعات</h2>
+        <ul class="warns" id="warns"></ul>
+      </div>
+      <div class="card">
+        <details class="basis">
+          <summary>مبنای محاسبه</summary>
+          <ul>
+            <li>واحد معادل = ارشد × ۱٫۲۵ + دکتری × ۱٫۵ + راهنمایی ارشد × ۲ + راهنمایی دکتری × ۶ + مشاوره ارشد × ۰٫۵ + مشاوره دکتری × ۰٫۷۵</li>
+            <li>سابقه کمتر از ۲ سال: حداقل موظف نصف می‌شود، امتیاز پایه ۲۰ و ضریب مازاد ۰٫۳ است. سابقه ۲ سال و بیشتر: امتیاز پایه ۵ و ضریب مازاد ۰٫۶.</li>
+            <li>امتیاز پایه وقتی داده می‌شود که واحد معادل از حداقل موظف بیشتر باشد؛ امتیاز مازاد وقتی که از سقف موظف بیشتر باشد.</li>
+            <li>اگر سمت مدیریتی سقف موظف را به صفر برساند، درصد مازاد ۵۰ (حداکثر) در نظر گرفته می‌شود.</li>
+            <li>امتیاز پژوهشی = (امتیاز پژوهشی − حداقل مرتبه) × ۱۰، حداکثر ۳۵.</li>
+            <li>امتیاز هر ردیف اجرایی = امتیاز آیین‌نامه ارتقاء × ۱۰ با سقف همان ردیف؛ جمع کل حداکثر ۳۰.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ گزارش ============ -->
+  <section class="panel wide" id="p-report" role="tabpanel" aria-labelledby="t-report" hidden>
+    <div class="card no-print">
+      <div class="report-bar">
+        <button class="btn primary" type="button" id="btnPrint">دریافت PDF / چاپ</button>
+        <label style="font-size:1rem"><input type="checkbox" id="optSched" checked style="width:20px;height:20px"> برنامه فعالیت ماهانه (<span id="optSchedMonth"></span>)</label>
+      </div>
+      <p class="sub" style="margin:10px 0 0" id="printHelp">در پنجره‌ای که باز می‌شود، گزینه «ذخیره به‌صورت PDF» یا «Save as PDF» را انتخاب کنید. برنامه ماهانه در صفحه افقی چاپ می‌شود.</p>
+      <p class="print-note" id="printNote" hidden>در این پیش‌نمایش، مرورگر اجازه باز کردن پنجره چاپ را نمی‌دهد. فایل HTML را مستقیم در مرورگر یا روی سرور باز کنید تا دکمه چاپ و ذخیره PDF کار کند. گزارش زیر همان چیزی است که چاپ می‌شود.</p>
+    </div>
+    <div class="paper-wrap"><div class="paper" id="report"></div></div>
+  </section>
+  <footer class="site-foot">
+    <span>طراح و توسعه‌دهنده: <b>دانشکده علوم پزشکی</b></span>
+    <div class="acts">
+      <button class="btn" id="btnExample" type="button" hidden>بارگذاری نمونه</button>
+      <button class="btn danger small" id="btnClear" type="button">پاک کردن همه اطلاعات این دستگاه</button>
+      <span class="confirm" id="clearConfirm" hidden>همه اطلاعات پاک شود؟
+        <button class="btn small danger" id="clearYes" type="button">بله، پاک کن</button>
+        <button class="btn small" id="clearNo" type="button">انصراف</button></span>
+    </div>
+    <span class="ver">نسخه ۳۰ آذر ۱۴۰۵</span>
+  </footer>
+</div>
+
+<nav class="bnav" aria-label="بخش‌ها">
+  <button type="button" data-tab="basic" id="b-basic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>اطلاعات من</span></button>
+  <button type="button" data-tab="sched" id="b-sched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/></svg><span>برنامه ماهانه</span></button>
+  <button type="button" data-tab="report" id="b-report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>پیش‌نمایش گزارش</span></button>
+</nav>
+<button type="button" class="pdf-fab" id="pdfFab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg><span>دریافت PDF</span></button>
+<div hidden>
+</div>
+
+<script id="core">
+/* ---------- Jalali calendar (jalaali algorithm) ---------- */
+const J = (() => {
+  const breaks=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+  const div=(a,b)=>~~(a/b), mod=(a,b)=>a-~~(a/b)*b;
+  function jalCal(jy, withoutLeap){
+    const bl=breaks.length, gy=jy+621; let leapJ=-14, jp=breaks[0], jm, jump=0, leap, n, i;
+    for(i=1;i<bl;i++){ jm=breaks[i]; jump=jm-jp; if(jy<jm) break; leapJ=leapJ+div(jump,33)*8+div(mod(jump,33),4); jp=jm; }
+    n=jy-jp;
+    leapJ=leapJ+div(n,33)*8+div(mod(n,33)+3,4);
+    if(mod(jump,33)===4 && jump-n===4) leapJ+=1;
+    const leapG=div(gy,4)-div((div(gy,100)+1)*3,4)-150;
+    const march=20+leapJ-leapG;
+    if(withoutLeap) return {gy, march};
+    if(jump-n<6) n=n-jump+div(jump+4,33)*33;
+    leap=mod(mod(n+1,33)-1,4); if(leap===-1) leap=4;
+    return {leap, gy, march};
+  }
+  function g2d(gy,gm,gd){
+    let d=div((gy+div(gm-8,6)+100100)*1461,4)+div(153*mod(gm+9,12)+2,5)+gd-34840408;
+    return d-div(div(gy+100100+div(gm-8,6),100)*3,4)+752;
+  }
+  function d2g(jdn){
+    let j=4*jdn+139361631; j=j+div(div(4*jdn+183187720,146097)*3,4)*4-3908;
+    const i=div(mod(j,1461),4)*5+308, gd=div(mod(i,153),5)+1, gm=mod(div(i,153),12)+1, gy=div(j,1461)-100100+div(8-gm,6);
+    return {gy,gm,gd};
+  }
+  function j2d(jy,jm,jd){ const r=jalCal(jy,true); return g2d(r.gy,3,r.march)+(jm-1)*31-div(jm,7)*(jm-7)+jd-1; }
+  function d2j(jdn){
+    const gy=d2g(jdn).gy; let jy=gy-621; const r=jalCal(jy,false); const f=g2d(gy,3,r.march); let k=jdn-f, jm, jd;
+    if(k>=0){ if(k<=185){ jm=1+div(k,31); jd=mod(k,31)+1; return {jy,jm,jd}; } k-=186; }
+    else { jy-=1; k+=179; if(r.leap===1) k+=1; }
+    jm=7+div(k,30); jd=mod(k,30)+1; return {jy,jm,jd};
+  }
+  const isLeap = jy => jalCal(jy,false).leap===0;
+  const monthLen = (jy,jm) => jm<=6?31 : jm<=11?30 : (isLeap(jy)?30:29);
+  const todayJdn = () => { const n=new Date(); return g2d(n.getFullYear(), n.getMonth()+1, n.getDate()); };
+  const weekday = jdn => { const g=d2g(jdn); return new Date(g.gy, g.gm-1, g.gd).getDay(); }; // 0=Sun
+  return {j2d,d2j,g2d,d2g,monthLen,isLeap,todayJdn,weekday};
+})();
+const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const WEEKDAYS=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه','شنبه'];
+
+/* ---------- Rules taken from the Excel workbook ---------- */
+const RANKS={
+  assist:{name:'استادیار', resMin:4, ceilBase:8},
+  assoc:{name:'دانشیار',  resMin:5, ceilBase:9},
+  full:  {name:'استاد',    resMin:7, ceilBase:10}
+};
+const MIN_TEACH=3;
+const TEACH_ITEMS=[
+  {k:'msUnits', t:'تعداد واحد کارشناسی ارشد', f:1.25},
+  {k:'phdUnits',t:'تعداد واحد دکتری', f:1.5},
+  {k:'msSup',   t:'راهنمایی پایان‌نامه دفاع‌شده کارشناسی ارشد', f:2},
+  {k:'phdSup',  t:'راهنمایی رساله دفاع‌شده دکتری', f:6},
+  {k:'msAdv',   t:'مشاوره پایان‌نامه دفاع‌شده کارشناسی ارشد', f:0.5},
+  {k:'phdAdv',  t:'مشاوره رساله دفاع‌شده دکتری', f:0.75}
+];
+// kind: mgmt (yes/no, reduces teaching ceiling) | yn (yes/no) | count (number × per)
+const EXEC=[
+  {id:'e2', kind:'mgmt', pts:8, cap:20, t:'رئیس دانشگاه'},
+  {id:'e3', kind:'mgmt', pts:6, cap:20, t:'معاونین دانشگاه'},
+  {id:'e4', kind:'mgmt', pts:4, cap:20, t:'رئیس دانشکده و مدیران ستادی دانشگاه و خارج دانشگاه در وزارتین'},
+  {id:'e5', kind:'mgmt', pts:4, cap:20, t:'رئیس مراکز پژوهشی دارای حکم رسمی از دانشگاه/دانشکده'},
+  {id:'e6', kind:'mgmt', pts:3, cap:20, t:'معاونین دانشکده و مدیران ستادی دانشگاه و خارج دانشگاه در وزارتین'},
+  {id:'e7', kind:'mgmt', pts:2, cap:20, t:'مدیران گروه‌ها'},
+  {id:'e8', kind:'yn', pts:1,   cap:20, t:'دبیر یا رئیس کمیسیون‌های تخصصی هیئت ممیزه دانشگاه'},
+  {id:'e9', kind:'yn', pts:0.5, cap:10, t:'عضو کمیسیون‌های تخصصی هیئت ممیزه دانشگاه'},
+  {id:'e10',kind:'yn', pts:1,   cap:5,  t:'دبیر بوردهای تخصصی وزارت بهداشت'},
+  {id:'e11',kind:'yn', pts:0.5, cap:5,  t:'عضویت در بوردهای تخصصی وزارت بهداشت'},
+  {id:'e12',kind:'count', per:0.5, cap:20, t:'عضویت حقیقی در کمیته‌ها و شوراهای آموزشی، پژوهشی، فرهنگی، اخلاق، ایمنی و غیره در دانشکده، مراکز پژوهشی و دانشگاه (مصوب)', unit:'تعداد کمیته'},
+  {id:'e13',kind:'yn', pts:1,   cap:10, t:'نماینده دانشگاه در کمیته‌های جذب، محرومیت از مطب و غیره با حکم رئیس دانشگاه'},
+  {id:'e14',kind:'yn', pts:1,   cap:10, t:'مشاوران رئیس و معاونین دانشکده با حکم رئیس دانشکده که ساختار و پست سازمانی ندارند و دبیر مجمع اعضای هیئت علمی دانشکده'},
+  {id:'e15',kind:'yn', pts:0.5, cap:10, t:'اعضای مشورت‌دهنده رئیس و معاونین دانشکده با حکم رئیس دانشکده که ساختار و پست سازمانی ندارند'},
+  {id:'e16',kind:'yn', pts:0.5, cap:10, t:'معاونین مراکز پژوهشی دارای حکم رسمی از دانشگاه/دانشکده'},
+  {id:'e17',kind:'yn', pts:1,   cap:10, t:'مدیران گروه‌های پژوهشی مراکز پژوهشی'},
+  {id:'e18',kind:'yn', pts:1,   cap:10, t:'مدیران آزمایشگاه‌ها، کمیته‌ها، ساختارها، مراکز یا کارگروه‌های غیرمصوب و فاقد پست سازمانی در دانشکده با حکم رئیس و معاونین دانشکده و دانشگاه'},
+  {id:'e19',kind:'count', per:0.5, cap:20, t:'مجریان و مدرسین کارگاه‌های علمی، فرهنگی و توانمندسازی اساتید و دانشجویان و مشارکت فعال در کارآموزی و کارورزی در بالین (با گواهی)', unit:'تعداد مورد'},
+  {id:'e20',kind:'count', per:0.5, cap:20, t:'تولید محتوا، ارائه خدمات تخصصی و آموزش همگانی برای ارتقای سلامت و سبک زندگی جامعه (با تأیید و گواهی)', unit:'تعداد مورد'},
+  {id:'e21',kind:'yn', pts:1,   cap:20, t:'طراحی سؤالات و مصاحبه‌ها در آزمون‌های سراسری (با گواهی معتبر)'}
+];
+const SLOTS=[
+  {label:'۸ تا ۱۰', len:2},{label:'۱۰ تا ۱۲', len:2},{label:'۱۲ تا ۱۳', len:1},{label:'۱۳ تا ۱۵', len:2},
+  {label:'۱۵ تا ۱۷', len:2},{label:'۱۷ تا ۱۹', len:2},{label:'۱۹ تا ۲۱', len:2},{label:'۲۱ تا ۸ صبح', len:11}
+];
+
+/* ---------- helpers ---------- */
+function num(v){
+  if(typeof v==='number') return isFinite(v)?v:0;
+  if(v==null) return 0;
+  const s=String(v).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632)
+    .replace(/[٬,\s]/g,'').replace(/٫/g,'.');
+  const n=parseFloat(s); return isFinite(n)?n:0;
+}
+const isBlank = v => v==null || String(v).trim()==='';
+
+/* ---------- the calculation (mirrors the workbook formulas) ---------- */
+function compute(s){
+  const r=RANKS[s.rank]||null;
+  const execRows=EXEC.map(e=>{
+    let d=0;
+    if(e.kind==='count') d=Math.max(0,num(s.exec[e.id]))*e.per;
+    else d=s.exec[e.id]?e.pts:0;
+    return {...e, d, score:Math.min(d*10, e.cap)};
+  });
+  const mgmtPts=execRows.filter(e=>e.kind==='mgmt').reduce((a,e)=>a+e.d,0);
+  const resMin=r?r.resMin:0, ceilBase=r?r.ceilBase:0;
+  const ceil=r?Math.max(ceilBase-mgmtPts,0):0;
+  const service=num(s.service), isNew=service<2;
+  const minTeach=r?(isNew?MIN_TEACH/2:MIN_TEACH):0;
+  const eq=TEACH_ITEMS.reduce((a,it)=>a+num(s[it.k])*it.f,0);
+  let excess=0, ceilZero=false;
+  if(r){ if(ceil>0) excess=100*(eq-ceil)/ceil; else { ceilZero=true; excess=eq>0?50:0; } }
+  const excessUsed=Math.min(Math.max(excess,0),50);
+  const evalScore=num(s.evalScore), evalOk=evalScore>=17;
+  const baseRaw=(r && eq>minTeach)?(isNew?20:5):0;
+  const factor=isNew?0.3:0.6;
+  const extraRaw=(r && eq>ceil)?factor*excessUsed:0;
+  const teach=evalOk?baseRaw+extraRaw:0;
+
+  const rs=num(s.researchScore), resEx=rs-resMin;
+  const research=(r && resEx>0)?Math.min(resEx*10,35):0;
+
+  const exMgmt=execRows.filter(e=>e.kind==='mgmt').reduce((a,e)=>a+e.score,0);
+  const exOther=execRows.filter(e=>e.kind!=='mgmt').reduce((a,e)=>a+e.score,0);
+  const exDean=Math.min(Math.max(num(s.deanPct),0)*10/100,10);
+  const exRaw=exMgmt+exOther+exDean, exec=Math.min(exRaw,30);
+
+  const total=teach+research+exec;
+  const salary=num(s.salaryA)+num(s.salaryB);
+  const pay=total/100*salary;
+  return {r, resMin, ceilBase, mgmtPts, ceil, ceilZero, service, isNew, minTeach, eq, excess, excessUsed,
+    evalScore, evalOk, baseRaw, extraRaw, factor, teach, rs, resEx, research, execRows, exMgmt, exOther,
+    exDean, exRaw, exec, total, salary, pay, pay6:pay*6};
+}
+</script>
+
+<script>
+/* ---------- state ---------- */
+const STORE='faculty-score-v1';
+const today=J.d2j(J.todayJdn());
+const monthKey=(y,m)=>y+'-'+String(m).padStart(2,'0');
+
+function emptySlots(){ return SLOTS.map(()=>['','']); }
+function blankState(){
+  return {fullName:'', college:'', dept:'', staffId:'', rank:'', service:'', salaryA:'', salaryB:'', evalScore:'',
+    msUnits:'', phdUnits:'', msSup:'', phdSup:'', msAdv:'', phdAdv:'',
+    articles:'', articleLink:'', researchScore:'', exec:{}, deanPct:'',
+    schedule:{}, view:{y:today.jy, m:today.jm}, golestanImg:'', isExample:false};
+}
+function exampleState(){
+  const s=blankState();
+  Object.assign(s,{rank:'assoc', service:'7', salaryA:'32380848', salaryB:'92933034', evalScore:'18',
+    msUnits:'1', phdUnits:'4', msSup:'1', phdSup:'0', msAdv:'0', phdAdv:'0',
+    articles:'2', articleLink:'', researchScore:'6.35', deanPct:'60', isExample:true});
+  s.exec={e7:true};
+  const day1=[['کلاس','2'],['مراجعه دانشجو','2'],['نماز و ناهار','1'],['جلسه شورای آموزشی','2'],
+              ['نوشتن مقاله','2'],['مطالعه','2'],['ورزش در دانشگاه','2'],['','']];
+  s.schedule[monthKey(today.jy,today.jm)]={1:day1};
+  return s;
+}
+function load(){
+  try{ const raw=localStorage.getItem(STORE); if(raw){ const s=JSON.parse(raw); return Object.assign(blankState(), s); } }catch(e){}
+  return blankState();
+}
+let S=load();
+let saveNote='';
+function save(){
+  try{ localStorage.setItem(STORE, JSON.stringify(S)); saveNote=''; }
+  catch(e){
+    // most likely the image is too large for browser storage: keep the rest
+    try{ const c={...S, golestanImg:''}; localStorage.setItem(STORE, JSON.stringify(c)); saveNote='تصویر برای ذخیره در مرورگر بزرگ است؛ فقط تا بستن صفحه نمایش داده می‌شود.'; }catch(e2){}
+  }
+  const n=document.getElementById('golestanNote'); if(n) n.textContent=saveNote;
+}
+
+/* ---------- formatting ---------- */
+const fa=(n,d=2)=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d});
+const rial=n=>fa(Math.round(n),0);
+const toFa=s=>String(s).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace(/\./g,'٫');
+function showInput(el,v){
+  if(isBlank(v)){ el.value=''; return; }
+  el.value = el.dataset.money ? fa(num(v),0) : ((el.type==='url'||el.dataset.text)? v : toFa(v));
+}
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const jDate=(y,m,d)=>`${fa(d,0)} ${MONTHS[m-1]} ${String(y).replace(/[0-9]/g,x=>'۰۱۲۳۴۵۶۷۸۹'[x])}`;
+const jYear=y=>String(y).replace(/[0-9]/g,x=>'۰۱۲۳۴۵۶۷۸۹'[x]);
+
+/* ---------- printable report ---------- */
+let optSched=true, optImg=false;
+function renderReport(c){
+  const v=x=>isBlank(x)?'—':esc(x);
+  const r=c.r;
+  let h=`<div class="r-head"><div><h2>گزارش عضو هیئت علمی</h2>
+    <p>${S.college?esc(S.college)+' · ':''}${S.dept?'گروه '+esc(S.dept):''}</p></div>
+    <p>تاریخ گزارش: ${jDate(today.jy,today.jm,today.jd)}</p></div>`;
+  h+=`<div class="r-grid">
+    <table class="rt kv"><tbody>
+      <tr><th>نام و نام خانوادگی</th><td>${v(S.fullName)}</td></tr>
+      <tr><th>کد پرسنلی</th><td>${isBlank(S.staffId)?'—':toFa(esc(S.staffId))}</td></tr>
+      <tr><th>دانشکده / گروه</th><td>${v(S.college)} / ${v(S.dept)}</td></tr>
+    </tbody></table>
+    <table class="rt kv"><tbody>
+      <tr><th>مرتبه علمی</th><td>${r?r.name:'—'}</td></tr>
+      <tr><th>سابقه خدمت</th><td>${isBlank(S.service)?'—':fa(c.service)+' سال'}</td></tr>
+      <tr><th>بند الف + ب حکم</th><td>${rial(c.salary)} ریال</td></tr>
+    </tbody></table></div>`;
+  h+=`<div class="r-sign"><div>امضای عضو هیئت علمی</div><div>امضای مدیر گروه</div><div>امضای رئیس دانشکده</div></div>`;
+  h+=`<p class="r-credit">طراح و توسعه‌دهنده: دانشکده علوم پزشکی</p>`;
+  if(optSched){
+    const {y,m}=S.view, data=S.schedule[monthKey(y,m)]||{}, len=J.monthLen(y,m);
+    let rows='', tot=0;
+    for(let d=1; d<=len; d++){
+      const sl=data[d]; if(!sl || !sl.some(([a,b])=>!isBlank(a)||!isBlank(b))) continue;
+      let ds=0;
+      const cells=sl.map(([desc,hrs],i)=>{ const ok=hoursValid(hrs,i); if(ok) ds+=num(hrs);
+        return `<td>${esc(desc)}${isBlank(hrs)?'':` <small>(${fa(num(hrs))} س)</small>`}</td>`; }).join('');
+      tot+=ds;
+      rows+=`<tr><td class="c">${fa(d,0)} · ${WEEKDAYS[J.weekday(J.j2d(y,m,d))]}</td>${cells}<td class="c">${fa(ds)}</td></tr>`;
+    }
+    h+=`<section class="r-sched"><h3>برنامه فعالیت ماهانه — ${MONTHS[m-1]} ${jYear(y)}${S.fullName?' — '+esc(S.fullName):''}</h3>`+
+      (rows?`<table class="rt"><thead><tr><th class="c">روز</th>${SLOTS.map(s=>`<th class="c">${s.label}</th>`).join('')}<th class="c">جمع</th></tr></thead><tbody>${rows}
+        <tr class="tot"><td colspan="${SLOTS.length+1}">جمع ساعات ماه</td><td class="c">${fa(tot)}</td></tr></tbody></table>`
+       :`<p class="r-empty">برای این ماه فعالیتی ثبت نشده است.</p>`)+`</section>`;
+  }
+  if(optImg && S.golestanImg){
+    h+=`<section class="r-img"><h3>تصویر از سامانه گلستان</h3><img src="${S.golestanImg}" alt="تصویر سامانه گلستان"></section>`;
+  }
+  document.getElementById('report').innerHTML=h;
+  document.getElementById('optSchedMonth').textContent=`${MONTHS[S.view.m-1]} ${jYear(S.view.y)}`;
+}
+
+/* ---------- build dynamic parts ---------- */
+function buildTeachRows(){
+  document.getElementById('teachRows').innerHTML=TEACH_ITEMS.map(it=>
+    `<tr><td><label for="${it.k}">${it.t}</label></td>
+     <td class="inp"><input class="in" id="${it.k}" data-k="${it.k}" inputmode="decimal" autocomplete="off"></td>
+     <td class="c">× ${fa(it.f)}</td><td class="c" id="eq-${it.k}">—</td></tr>`).join('');
+}
+function buildExec(){
+  const row=e=>{
+    let ctl;
+    if(e.kind==='count') ctl=`<input class="in" id="ex-${e.id}" data-ex="${e.id}" inputmode="numeric" aria-label="${e.unit}" placeholder="${e.unit}">`;
+    else ctl=`<div class="toggle" role="group" aria-label="${e.t}"><button type="button" data-tg="${e.id}" data-v="1" id="tg-${e.id}-1">بله</button><button type="button" data-tg="${e.id}" data-v="0" id="tg-${e.id}-0">خیر</button></div>`;
+    const meta = e.kind==='count' ? `هر مورد ${fa(e.per)} امتیاز ارتقاء · سقف ${fa(e.cap)}` : `امتیاز ارتقاء ${fa(e.pts)} · سقف ${fa(e.cap)}`;
+    return `<div class="ex"><div class="t">${e.t}<small>${meta}</small></div><div>${ctl}</div><div class="s" id="exs-${e.id}">—</div></div>`;
+  };
+  document.getElementById('execMgmt').innerHTML=EXEC.filter(e=>e.kind==='mgmt').map(row).join('');
+  document.getElementById('execOther').innerHTML=EXEC.filter(e=>e.kind!=='mgmt').map(row).join('');
+}
+function buildMonthSelectors(){
+  const ms=document.getElementById('schedMonth'), ys=document.getElementById('schedYear');
+  ms.innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+  const years=[]; for(let y=today.jy-1;y<=today.jy+1;y++) years.push(y);
+  ys.innerHTML=years.map(y=>`<option value="${y}">${fa(y,0).replace(/٬/g,'')}</option>`).join('');
+}
+
+/* ---------- schedule ---------- */
+const testMode=false;
+/* the whole current Jalali month is open; earlier months are closed; later months open when they start */
+function dayStatus(jdn){
+  const t=J.d2j(J.todayJdn()), d=J.d2j(jdn);
+  const tm=t.jy*12+t.jm, dm=d.jy*12+d.jm;
+  if(dm<tm) return 'closed';
+  if(dm>tm) return 'future';
+  return 'open';
+}
+const STATUS_TXT={open:'قابل ثبت', closed:'بسته شده', future:'ماه بعد'};
+function renderSchedule(){
+  const {y,m}=S.view; const key=monthKey(y,m);
+  const data=S.schedule[key]||{};
+  const len=J.monthLen(y,m);
+  const tJdn=J.todayJdn();
+  let h=`<thead><tr><th class="day">روز</th>${SLOTS.map(sl=>`<th>ساعت ${sl.label}<small>حداکثر ${fa(sl.len)} ساعت</small></th>`).join('')}<th>جمع روز</th></tr></thead><tbody>`;
+  for(let d=1; d<=len; d++){
+    const jdn=J.j2d(y,m,d), wd=J.weekday(jdn), st=dayStatus(jdn);
+    const locked=!testMode && st!=='open';
+    const slots=data[d]||emptySlots();
+    const cls=[wd===5?'fri':'', jdn===tJdn?'today':''].join(' ');
+    h+=`<tr class="${cls}" data-day="${d}"><th class="day"><span class="dname">${fa(d,0)} ${MONTHS[m-1]}</span>
+      <span class="dmeta">${WEEKDAYS[wd]} <span class="st ${st}">${STATUS_TXT[st]}</span></span>
+      ${(!locked && d>1)?`<button type="button" class="btn small" data-copyprev="${d}" style="margin-top:4px">مثل روز قبل</button>`:''}</th>`;
+    SLOTS.forEach((sl,i)=>{
+      const [desc,hrs]=slots[i]||['',''];
+      h+=`<td class="slot" data-label="ساعت ${sl.label}"><input class="in text" id="s-${d}-${i}-d" data-day="${d}" data-slot="${i}" data-f="0" value="${escAttr(desc)}" placeholder="شرح" aria-label="شرح روز ${d} ساعت ${sl.label}" ${locked?'disabled':''}>
+          <input class="in" id="s-${d}-${i}-h" data-day="${d}" data-slot="${i}" data-f="1" value="${isBlank(hrs)?'':toFa(hrs)}" placeholder="ساعت" inputmode="decimal" aria-label="ساعت روز ${d} بازه ${sl.label}" ${locked?'disabled':''}></td>`;
+    });
+    h+=`<td class="sum" id="ds-${d}">—</td></tr>`;
+  }
+  h+='</tbody>';
+  document.getElementById('schedTable').innerHTML=h;
+  document.getElementById('schedMonth').value=m;
+  document.getElementById('schedYear').value=y;
+  updateScheduleTotals();
+}
+function escAttr(s){ return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function hoursValid(v,i){ if(isBlank(v)) return true; const n=num(v); return n>=0 && n<=SLOTS[i].len; }
+function updateScheduleTotals(){
+  const {y,m}=S.view; const data=S.schedule[monthKey(y,m)]||{};
+  const len=J.monthLen(y,m); let total=0, filled=0;
+  for(let d=1; d<=len; d++){
+    const slots=data[d]||emptySlots(); let ds=0, any=false;
+    slots.forEach(([desc,hrs],i)=>{
+      const el=document.getElementById(`s-${d}-${i}-h`);
+      const ok=hoursValid(hrs,i);
+      if(el) el.classList.toggle('bad',!ok);
+      if(el) el.title = ok ? '' : `بین ۰ تا ${fa(SLOTS[i].len)} ساعت`;
+      if(ok) ds+=num(hrs);
+      if(!isBlank(hrs)||!isBlank(desc)) any=true;
+    });
+    if(any) filled++;
+    total+=ds;
+    const c=document.getElementById('ds-'+d); if(c) c.textContent=ds?fa(ds):'—';
+  }
+  document.getElementById('o-monthHours').textContent=fa(total)+' ساعت';
+  document.getElementById('o-daysFilled').textContent=fa(filled,0)+' از '+fa(len,0);
+}
+
+/* ---------- populate inputs from state ---------- */
+function populate(){
+  document.querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.dataset.k;
+    if(el.type==='radio') el.checked=(S[k]===el.value);
+    else showInput(el,S[k]);
+  });
+  EXEC.forEach(e=>{
+    if(e.kind==='count') showInput(document.getElementById('ex-'+e.id), S.exec[e.id]);
+    else{
+      const v=!!S.exec[e.id];
+      document.getElementById(`tg-${e.id}-1`).setAttribute('aria-pressed', v?'true':'false');
+      document.getElementById(`tg-${e.id}-0`).setAttribute('aria-pressed', v?'false':'true');
+    }
+  });
+  const img=document.getElementById('golestanImg');
+  if(S.golestanImg){ img.src=S.golestanImg; img.hidden=false; document.getElementById('golestanRemove').hidden=false; }
+  else { img.hidden=true; img.removeAttribute('src'); document.getElementById('golestanRemove').hidden=true; }
+  document.getElementById('golestanFile').value='';
+  renderSchedule();
+}
+
+/* ---------- outputs ---------- */
+const set=(id,t)=>{ const el=document.getElementById(id); if(el) el.textContent=t; };
+function update(){
+  const c=compute(S);
+  document.getElementById('exampleTag').hidden=!S.isExample;
+  // basic
+  set('o-salary', rial(c.salary)+' ریال');
+  set('o-rank', c.r?c.r.name:'انتخاب نشده');
+  set('o-resMin', c.r?fa(c.resMin):'—');
+  set('o-minTeach', c.r?fa(c.minTeach):'—');
+  set('o-minTeachF', c.r?(c.isNew?'سابقه کمتر از ۲ سال: نصف حداقل':'سابقه ۲ سال و بیشتر'):'');
+  set('o-ceilBase', c.r?fa(c.ceilBase):'—');
+  set('o-mgmt', c.mgmtPts?('− '+fa(c.mgmtPts)):'۰');
+  set('o-ceil', c.r?fa(c.ceil):'—');
+  // teaching
+  TEACH_ITEMS.forEach(it=>set('eq-'+it.k, fa(num(S[it.k])*it.f)));
+  set('o-eqFoot', fa(c.eq));
+  document.getElementById('o-eval').innerHTML = isBlank(S.evalScore)?'—':`${fa(c.evalScore)} <span class="pill ${c.evalOk?'ok':'no'}">${c.evalOk?'۱۷ یا بیشتر':'کمتر از ۱۷'}</span>`;
+  set('o-minTeach2', c.r?fa(c.minTeach):'—');
+  set('o-ceil2', c.r?fa(c.ceil):'—');
+  set('o-eq', fa(c.eq));
+  set('o-excess', !c.r?'—' : c.ceilZero?'سقف صفر — ۵۰٪' : (c.excess>0? fa(c.excess)+'٪'+(c.excess>50?' (۵۰٪ لحاظ شد)':'') : 'فاقد درصد مازاد'));
+  set('o-baseF', c.r?(`واحد معادل بیشتر از حداقل موظف → ${c.isNew?'۲۰':'۵'}`):'');
+  set('o-base', fa(c.baseRaw));
+  set('o-extraF', c.r?`${fa(c.factor)} × درصد مازاد`:'');
+  set('o-extra', fa(c.extraRaw));
+  document.getElementById('o-teach').innerHTML = (!c.evalOk && !isBlank(S.evalScore)) ? `۰ <span class="pill no">ارزشیابی زیر ۱۷</span>` : fa(c.teach);
+  // research
+  set('o-rs', fa(c.rs)); set('o-resMin2', c.r?fa(c.resMin):'—');
+  set('o-resEx', !c.r?'—' : c.resEx>0?fa(c.resEx):'فاقد امتیاز مازاد');
+  set('o-research', fa(c.research));
+  const link=S.articleLink||'';
+  set('linkHint', link && !/^https?:\/\//i.test(link) ? 'لینک باید با http:// یا https:// شروع شود.' : '');
+  // exec
+  c.execRows.forEach(e=>{ const el=document.getElementById('exs-'+e.id); el.textContent=fa(e.score); el.classList.toggle('zero',!e.score); });
+  set('o-exMgmt', fa(c.exMgmt)); set('o-exOther', fa(c.exOther)); set('o-exDean', fa(c.exDean));
+  set('o-exRaw', fa(c.exRaw)); set('o-exec', fa(c.exec)+(c.exRaw>30?' (سقف ۳۰)':''));
+  // summary
+  set('b-teach', fa(c.teach)+' از ۳۵'); set('b-res', fa(c.research)+' از ۳۵'); set('b-exec', fa(c.exec)+' از ۳۰');
+  document.getElementById('f-teach').style.width=(c.teach/35*100)+'%';
+  document.getElementById('f-res').style.width=(c.research/35*100)+'%';
+  document.getElementById('f-exec').style.width=(c.exec/30*100)+'%';
+  set('o-total', fa(c.total)+'٪');
+  set('o-pay', rial(c.pay)+' ریال'); set('o-payT', rial(c.pay/10)+' تومان');
+  set('o-pay6', rial(c.pay6)+' ریال'); set('o-pay6T', rial(c.pay6/10)+' تومان');
+  set('liveTotal', fa(c.total)+'٪'); set('livePay', rial(c.pay));
+  // warnings
+  const w=[];
+  if(!c.r) w.push('مرتبه علمی انتخاب نشده است؛ بدون آن امتیاز آموزشی و پژوهشی محاسبه نمی‌شود.');
+  if(isBlank(S.service)) w.push('سابقه خدمت وارد نشده است.');
+  if(!c.salary) w.push('مبالغ بند الف و ب حکم وارد نشده است.');
+  if(!isBlank(S.evalScore) && !c.evalOk) w.push('نمره ارزشیابی تدریس کمتر از ۱۷ است و امتیاز آموزشی صفر شد.');
+  if(isBlank(S.evalScore)) w.push('نمره ارزشیابی تدریس وارد نشده است.');
+  if(num(S.evalScore)>20) w.push('نمره ارزشیابی تدریس نباید بیشتر از ۲۰ باشد.');
+  if(c.r && c.ceilZero) w.push('سمت مدیریتی سقف موظف آموزشی را صفر کرده است؛ درصد مازاد ۵۰ لحاظ شد.');
+  if(c.r && c.eq<=c.minTeach) w.push('واحدهای معادل آموزشی از حداقل موظف کمتر است.');
+  if(c.r && c.resEx<=0 && !isBlank(S.researchScore)) w.push('امتیاز پژوهشی از حداقل مرتبه بیشتر نیست.');
+  if(num(S.deanPct)>100) w.push('درصد رضایت رئیس دانشکده نباید بیشتر از ۱۰۰ باشد.');
+  if(link && !/^https?:\/\//i.test(link)) w.push('لینک مقاله معتبر نیست.');
+  if(!S.golestanImg) w.push('تصویر سامانه گلستان بارگذاری نشده است.');
+  document.getElementById('warns').innerHTML = w.length ? w.map(x=>`<li>${x}</li>`).join('') : '<li class="ok">همه اطلاعات لازم وارد شده است.</li>';
+  // summary text
+  renderReport(c);
+  document.getElementById('summaryText').value=[
+    'خلاصه امتیاز عملکرد هیئت علمی',
+    S.fullName?`نام: ${S.fullName}${S.college?' | '+S.college:''}${S.dept?' | گروه '+S.dept:''}`:'',
+    `مرتبه: ${c.r?c.r.name:'—'} | سابقه: ${fa(c.service)} سال`,
+    `امتیاز آموزشی: ${fa(c.teach)} از ۳۵ (واحد معادل ${fa(c.eq)}، سقف موظف ${fa(c.ceil)})`,
+    `امتیاز پژوهشی: ${fa(c.research)} از ۳۵ (امتیاز پژوهشی ${fa(c.rs)}، تعداد مقالات ${fa(num(S.articles),0)})`,
+    `امتیاز اجرایی: ${fa(c.exec)} از ۳۰`,
+    `امتیاز کل: ${fa(c.total)} از ۱۰۰`,
+    `دریافتی ماهانه: ${rial(c.pay)} ریال`,
+    `دریافتی ۶ ماهه: ${rial(c.pay6)} ریال`,
+    link?`لینک مقاله: ${link}`:''
+  ].filter(Boolean).join('\n');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('input', ev=>{
+  const el=ev.target;
+  if(el.dataset.k){
+    S[el.dataset.k]=el.type==='radio'?el.value:el.value; S.isExample=false;
+  } else if(el.dataset.ex){
+    S.exec[el.dataset.ex]=el.value; S.isExample=false;
+  } else if(el.dataset.slot!==undefined){
+    const key=monthKey(S.view.y,S.view.m);
+    S.schedule[key]=S.schedule[key]||{};
+    const d=el.dataset.day; S.schedule[key][d]=S.schedule[key][d]||emptySlots();
+    S.schedule[key][d][+el.dataset.slot][+el.dataset.f]=el.value;
+    S.isExample=false;
+    updateScheduleTotals();
+  } else return;
+  update(); save();
+});
+document.addEventListener('change', ev=>{
+  const el=ev.target;
+  if(el.type==='radio' && el.dataset.k){ S[el.dataset.k]=el.value; S.isExample=false; update(); save(); }
+});
+document.addEventListener('focusout', ev=>{
+  const el=ev.target;
+  if(el.dataset && el.dataset.money && !isBlank(el.value)) el.value=fa(num(el.value),0);
+});
+document.addEventListener('click', ev=>{
+  const tg=ev.target.closest('[data-tg]');
+  if(tg){
+    const id=tg.dataset.tg, v=tg.dataset.v==='1';
+    S.exec[id]=v; S.isExample=false;
+    document.getElementById(`tg-${id}-1`).setAttribute('aria-pressed', v?'true':'false');
+    document.getElementById(`tg-${id}-0`).setAttribute('aria-pressed', v?'false':'true');
+    update(); save(); return;
+  }
+  const cp=ev.target.closest('[data-copyprev]');
+  if(cp){
+    const d=+cp.dataset.copyprev, key=monthKey(S.view.y,S.view.m);
+    S.schedule[key]=S.schedule[key]||{};
+    const prev=S.schedule[key][d-1]||emptySlots();
+    S.schedule[key][d]=prev.map(p=>[...p]);
+    S.isExample=false;
+    prev.forEach(([desc,hrs],i)=>{
+      document.getElementById(`s-${d}-${i}-d`).value=desc;
+      document.getElementById(`s-${d}-${i}-h`).value=isBlank(hrs)?'':toFa(hrs);
+    });
+    updateScheduleTotals(); update(); save();
+  }
+});
+document.getElementById('schedMonth').addEventListener('change', e=>{ S.view.m=+e.target.value; renderSchedule(); update(); save(); });
+document.getElementById('schedYear').addEventListener('change', e=>{ S.view.y=+e.target.value; renderSchedule(); update(); save(); });
+document.getElementById('optSched').addEventListener('change', e=>{ optSched=e.target.checked; update(); });
+
+let framed=false; try{ framed = window.self!==window.top; }catch(e){ framed=true; }
+if(framed){ document.getElementById('btnPrint').hidden=true; document.getElementById('printHelp').hidden=true; document.getElementById('printNote').hidden=false; }
+document.getElementById('btnPrint').addEventListener('click', ()=>{ update(); window.print(); });
+window.addEventListener('beforeprint', ()=>update());
+
+
+document.getElementById('golestanFile').addEventListener('change', e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ S.golestanImg=rd.result; S.isExample=false; populateImage(); update(); save(); };
+  rd.readAsDataURL(f);
+});
+function populateImage(){
+  const img=document.getElementById('golestanImg');
+  img.src=S.golestanImg; img.hidden=!S.golestanImg; document.getElementById('golestanRemove').hidden=!S.golestanImg;
+}
+document.getElementById('golestanRemove').addEventListener('click', ()=>{
+  S.golestanImg=''; document.getElementById('golestanImg').hidden=true; document.getElementById('golestanRemove').hidden=true;
+  document.getElementById('golestanFile').value=''; update(); save();
+});
+
+document.getElementById('btnExample').addEventListener('click', ()=>{ S=exampleState(); populate(); update(); save(); });
+document.getElementById('btnClear').addEventListener('click', ()=>{ document.getElementById('clearConfirm').hidden=false; });
+document.getElementById('clearNo').addEventListener('click', ()=>{ document.getElementById('clearConfirm').hidden=true; });
+document.getElementById('clearYes').addEventListener('click', ()=>{
+  S=blankState(); document.getElementById('clearConfirm').hidden=true; populate(); update(); save();
+});
+document.getElementById('btnCopy').addEventListener('click', ()=>{
+  const ta=document.getElementById('summaryText'), msg=document.getElementById('copyMsg');
+  const fallback=()=>{ ta.focus(); ta.select(); msg.textContent='متن انتخاب شد؛ با Ctrl+C کپی کنید.'; };
+  try{ navigator.clipboard.writeText(ta.value).then(()=>{ msg.textContent='کپی شد.'; }, fallback); }catch(e){ fallback(); }
+});
+
+/* tabs */
+const TABS=['basic','sched','report'];
+function showTab(t){
+  if(!TABS.includes(t)) t='basic';
+  TABS.forEach(x=>{
+    document.getElementById('p-'+x).hidden = x!==t;
+    document.getElementById('t-'+x).setAttribute('aria-selected', x===t?'true':'false');
+    const bn=document.getElementById('b-'+x); if(bn) bn.setAttribute('aria-selected', x===t?'true':'false');
+  });
+  try{ localStorage.setItem(STORE+'-tab', t); }catch(e){}
+}
+document.querySelectorAll('.tab, .bnav button').forEach(b=>b.addEventListener('click', ()=>{ showTab(b.dataset.tab); window.scrollTo({top:0, behavior:'smooth'}); }));
+document.getElementById('pdfFab').addEventListener('click', ()=>{
+  update();
+  if(framed){ showTab('report'); window.scrollTo({top:0}); return; }
+  window.print();
+});
+
+/* theme */
+function applyTheme(t){
+  if(t==='light'||t==='dark') document.documentElement.setAttribute('data-theme',t);
+  else document.documentElement.removeAttribute('data-theme');
+  ['light','dark','auto'].forEach(x=>document.getElementById('th-'+x).setAttribute('aria-pressed', x===(t||'auto')?'true':'false'));
+}
+let themePref='auto'; try{ themePref=localStorage.getItem(STORE+'-theme')||'auto'; }catch(e){}
+applyTheme(themePref);
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('click',()=>{
+  themePref=b.dataset.themeSet; applyTheme(themePref);
+  try{ localStorage.setItem(STORE+'-theme', themePref); }catch(e){}
+}));
+
+/* init */
+buildTeachRows(); buildExec(); buildMonthSelectors();
+set('o-today', `${WEEKDAYS[J.weekday(J.todayJdn())]} ${fa(today.jd,0)} ${MONTHS[today.jm-1]} ${String(fa(today.jy,0)).replace(/٬/g,'')}`);
+populate(); update();
+let startTab=(location.hash||'').slice(1);
+if(!TABS.includes(startTab)){ try{ startTab=localStorage.getItem(STORE+'-tab')||'basic'; }catch(e){ startTab='basic'; } }
+showTab(startTab);
+</script>
+</body>
+</html>
